@@ -125,6 +125,30 @@ describe('api: template refs', () => {
     expect(fn.mock.calls[1][0]).toBe(null)
   })
 
+  it('function ref works on a component with inheritAttrs false', async () => {
+    const root = nodeOps.createElement('div')
+    const fn = vi.fn()
+    const toggle = ref(true)
+    const Child = defineComponent({
+      inheritAttrs: false,
+      render: () => h('div'),
+    })
+    const Parent = defineComponent(
+      () => () => (toggle.value ? h(Child, { ref: fn }) : null),
+    )
+
+    render(h(Parent), root)
+    expect(fn.mock.calls).toHaveLength(1)
+    const component = fn.mock.calls[0][0]
+    expect(component).toBeTruthy()
+    expect(component.$el).toBe(root.children[0])
+
+    toggle.value = false
+    await nextTick()
+    expect(fn.mock.calls).toHaveLength(2)
+    expect(fn.mock.calls[1][0]).toBe(null)
+  })
+
   it('render function ref mount', () => {
     const root = nodeOps.createElement('div')
     const el = ref(null)

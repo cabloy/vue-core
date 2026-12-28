@@ -107,13 +107,7 @@ export function setRef(
   }
 
   if (isFunction(ref)) {
-    const ignore =
-      vnode.shapeFlag & 4 &&
-      vnode.component &&
-      vnode.component.type.inheritAttrs === false
-    if (!ignore) {
-      callWithErrorHandling(ref, owner, ErrorCodes.FUNCTION_REF, [value, refs])
-    }
+    callWithErrorHandling(ref, owner, ErrorCodes.FUNCTION_REF, [value, refs])
   } else {
     const _isString = isString(ref)
     const _isRef = isRef(ref)
