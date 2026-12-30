@@ -376,6 +376,8 @@ const filterZovaAttrs = (
         } else if (key.startsWith('nativeOn')) {
           const key2 = 'on' + key.slice('nativeOn'.length)
           res[key2] = attrs[key]
+        } else if (isOn(key) || isPrimitiveAttrValue(attrs[key])) {
+          res[key] = attrs[key]
         }
       } else if (inheritAttrs.includes(key)) {
         res[key] = attrs[key]
@@ -385,6 +387,12 @@ const filterZovaAttrs = (
     }
   }
   return res
+}
+
+const isPrimitiveAttrValue = (value: unknown) => {
+  return (
+    value == null || (typeof value !== 'object' && typeof value !== 'function')
+  )
 }
 
 const isElementRoot = (vnode: VNode) => {

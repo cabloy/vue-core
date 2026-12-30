@@ -287,6 +287,54 @@ describe('attribute fallthrough', () => {
     expect(node.hasAttribute('foo')).toBe(false)
   })
 
+  it('should preserve standard attrs and drop object/function attrs with inheritAttrs auto', () => {
+    const click = vi.fn()
+    const unknownObject = { value: 'must-not-reach-dom' }
+    const unknownFunction = () => 'must-not-reach-dom'
+    const Parent = {
+      render() {
+        return h(Child, {
+          id: 'auto-id',
+          role: 'region',
+          title: 'auto-title',
+          tabindex: 0,
+          'aria-label': 'auto-label',
+          'data-probe': 'auto-data',
+          primitive: 'auto-primitive',
+          unknownObject,
+          unknownFunction,
+          onClick: click,
+          nativeOnDblclick: click,
+        })
+      },
+    }
+
+    const Child = defineComponent({
+      inheritAttrs: 'auto',
+      render() {
+        return h('div')
+      },
+    })
+
+    const root = document.createElement('div')
+    document.body.appendChild(root)
+    render(h(Parent), root)
+
+    const node = root.children[0] as HTMLElement
+    expect(node.id).toBe('auto-id')
+    expect(node.getAttribute('role')).toBe('region')
+    expect(node.getAttribute('title')).toBe('auto-title')
+    expect(node.getAttribute('tabindex')).toBe('0')
+    expect(node.getAttribute('aria-label')).toBe('auto-label')
+    expect(node.getAttribute('data-probe')).toBe('auto-data')
+    expect(node.getAttribute('primitive')).toBe('auto-primitive')
+    expect(node.hasAttribute('unknownObject')).toBe(false)
+    expect(node.hasAttribute('unknownFunction')).toBe(false)
+    node.dispatchEvent(new MouseEvent('click'))
+    node.dispatchEvent(new MouseEvent('dblclick'))
+    expect(click).toHaveBeenCalledTimes(2)
+  })
+
   it('should not fallthrough with inheritAttrs: false', () => {
     const Parent = {
       render() {
